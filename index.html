@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Repère</title>
+<meta name="theme-color" content="#2f6f6a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="banner" hidden>
+  <p>Active les notifications pour que Repère puisse te rappeler.</p>
+  <button id="enable">Activer</button>
+</div>
+
+<main>
+  <section id="today" class="tab" aria-label="Aujourd'hui">
+    <h1>Aujourd'hui</h1>
+    <div id="now" class="now"></div>
+    <form id="taskForm" class="row">
+      <input id="taskInput" placeholder="Une petite étape à ajouter" aria-label="Nouvelle tâche" autocomplete="off">
+      <button>Ajouter</button>
+    </form>
+    <ul id="tasks" class="list"></ul>
+    <button id="clearDone" class="ghost">Retirer les tâches faites</button>
+  </section>
+
+  <section id="reminders" class="tab" aria-label="Rappels" hidden>
+    <h1>Rappels</h1>
+    <p class="hint">Repère te prévient à intervalle régulier, seulement pendant tes heures actives.</p>
+    <ul id="remList" class="list"></ul>
+    <form id="remForm" class="card stack">
+      <label>Message<input id="remText" required placeholder="Ex. Bois un verre d'eau"></label>
+      <label>Toutes les
+        <select id="remEvery">
+          <option value="15">15 minutes</option><option value="30">30 minutes</option>
+          <option value="60" selected>heure</option><option value="120">2 heures</option>
+          <option value="180">3 heures</option>
+        </select>
+      </label>
+      <div class="row">
+        <label>De<input id="remFrom" type="time" value="08:00"></label>
+        <label>À<input id="remTo" type="time" value="21:00"></label>
+      </div>
+      <button>Ajouter le rappel</button>
+    </form>
+    <button id="testNotif" class="ghost">Tester une notification</button>
+    <p class="hint">Sur téléphone, installe l'app (menu du navigateur → « Ajouter à l'écran d'accueil ») pour des rappels plus fiables.</p>
+  </section>
+
+  <section id="focus" class="tab" aria-label="Focus" hidden>
+    <h1>Focus</h1>
+    <div id="clock" class="clock">25:00</div>
+    <div class="row center">
+      <button data-min="5" class="chip">5 min</button>
+      <button data-min="10" class="chip">10 min</button>
+      <button data-min="25" class="chip on">25 min</button>
+    </div>
+    <div class="row center">
+      <button id="fgo">Démarrer</button>
+      <button id="freset" class="ghost">Remettre à zéro</button>
+    </div>
+  </section>
+
+  <section id="calm" class="tab" aria-label="Calme" hidden>
+    <h1>Calme</h1>
+    <div class="breath-wrap"><div id="orb" class="orb"></div></div>
+    <p id="breathText" class="breath-text">Appuie pour respirer lentement.</p>
+    <div class="row center"><button id="bgo">Commencer</button></div>
+  </section>
+
+  <section id="mood" class="tab" aria-label="Humeur" hidden>
+    <h1>Humeur</h1>
+    <p class="hint">Comment tu te sens maintenant ?</p>
+    <div id="moods" class="row center"></div>
+    <input id="moodNote" placeholder="Une note, si tu veux" aria-label="Note">
+    <ul id="moodList" class="list"></ul>
+  </section>
+</main>
+
+<nav id="nav">
+  <button data-tab="today" class="on">Tâches</button>
+  <button data-tab="reminders">Rappels</button>
+  <button data-tab="focus">Focus</button>
+  <button data-tab="calm">Calme</button>
+  <button data-tab="mood">Humeur</button>
+</nav>
+<script src="app.js"></script>
+</body>
+</html>
