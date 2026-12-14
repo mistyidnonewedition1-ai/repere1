@@ -4,13 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Repère</title>
-<meta name="theme-color" content="#2f6f6a">
+<meta name="theme-color" content="#0c0816">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
+</defs></svg>
+
 <div id="banner" hidden>
   <p>Active les notifications pour que Repère puisse te rappeler.</p>
   <button id="enable">Activer</button>
@@ -18,11 +22,21 @@
 
 <main>
   <section id="today" class="tab" aria-label="Aujourd'hui">
-    <h1>Aujourd'hui</h1>
-    <div id="now" class="now"></div>
-    <form id="taskForm" class="row">
-      <input id="taskInput" placeholder="Une petite étape à ajouter" aria-label="Nouvelle tâche" autocomplete="off">
-      <button>Ajouter</button>
+    <p id="date" class="date"></p>
+    <h1 id="hello">Bonjour</h1>
+    <div class="hero">
+      <div class="ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="track" cx="60" cy="60" r="50" pathLength="100"/>
+          <circle id="ringBar" class="arc" cx="60" cy="60" r="50" pathLength="100"/>
+        </svg>
+        <div class="ringtxt"><b id="ringNum">0</b><small>faites</small></div>
+      </div>
+      <div id="now" class="now"></div>
+    </div>
+    <form id="taskForm" class="row pill">
+      <input id="taskInput" placeholder="Ajouter une petite étape" aria-label="Nouvelle tâche" autocomplete="off">
+      <button aria-label="Ajouter">Ajouter</button>
     </form>
     <ul id="tasks" class="list"></ul>
     <button id="clearDone" class="ghost">Retirer les tâches faites</button>
@@ -32,7 +46,7 @@
     <h1>Rappels</h1>
     <p class="hint">Repère te prévient à intervalle régulier, seulement pendant tes heures actives.</p>
     <ul id="remList" class="list"></ul>
-    <form id="remForm" class="card stack">
+    <form id="remForm" class="glass stack">
       <label>Message<input id="remText" required placeholder="Ex. Bois un verre d'eau"></label>
       <label>Toutes les
         <select id="remEvery">
@@ -48,12 +62,18 @@
       <button>Ajouter le rappel</button>
     </form>
     <button id="testNotif" class="ghost">Tester une notification</button>
-    <p class="hint">Sur téléphone, installe l'app (menu du navigateur → « Ajouter à l'écran d'accueil ») pour des rappels plus fiables.</p>
+    <p class="hint">Installe l'app (menu du navigateur → « Installer l'application ») pour des rappels plus fiables.</p>
   </section>
 
   <section id="focus" class="tab" aria-label="Focus" hidden>
     <h1>Focus</h1>
-    <div id="clock" class="clock">25:00</div>
+    <div class="ring big">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="track" cx="60" cy="60" r="54" pathLength="100"/>
+        <circle id="fBar" class="arc" cx="60" cy="60" r="54" pathLength="100"/>
+      </svg>
+      <div class="ringtxt"><b id="clock">25:00</b><small>restantes</small></div>
+    </div>
     <div class="row center">
       <button data-min="5" class="chip">5 min</button>
       <button data-min="10" class="chip">10 min</button>
@@ -76,17 +96,18 @@
     <h1>Humeur</h1>
     <p class="hint">Comment tu te sens maintenant ?</p>
     <div id="moods" class="row center"></div>
-    <input id="moodNote" placeholder="Une note, si tu veux" aria-label="Note">
+    <div class="row pill"><input id="moodNote" placeholder="Une note, si tu veux" aria-label="Note"></div>
+    <div class="glass chart"><p class="hint">Cette semaine</p><div id="moodBars" class="bars"></div></div>
     <ul id="moodList" class="list"></ul>
   </section>
 </main>
 
-<nav id="nav">
-  <button data-tab="today" class="on">Tâches</button>
-  <button data-tab="reminders">Rappels</button>
-  <button data-tab="focus">Focus</button>
-  <button data-tab="calm">Calme</button>
-  <button data-tab="mood">Humeur</button>
+<nav id="nav" aria-label="Navigation">
+  <button data-tab="today" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><span>Tâches</span></button>
+  <button data-tab="reminders"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg><span>Rappels</span></button>
+  <button data-tab="focus"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><span>Focus</span></button>
+  <button data-tab="calm"><svg viewBox="0 0 24 24"><path d="M3 9c4-3 6 3 9 0s5-3 9 0M3 15c4-3 6 3 9 0s5-3 9 0"/></svg><span>Calme</span></button>
+  <button data-tab="mood"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2M9 9.5h.01M15 9.5h.01"/></svg><span>Humeur</span></button>
 </nav>
 <script src="app.js"></script>
 </body>

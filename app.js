@@ -34,6 +34,9 @@ function renderTasks() {
   });
   const next = S.tasks.find(t => !t.done);
   const left = S.tasks.filter(t => !t.done).length;
+  const total = S.tasks.length, doneN = total - left;
+  $("#ringBar").style.strokeDashoffset = 100 - (total ? doneN / total * 100 : 0);
+  $("#ringNum").textContent = total ? `${doneN}/${total}` : "0";
   const now = $("#now"); now.replaceChildren();
   if (next) now.append(el("small", { textContent: "Maintenant" }), el("strong", { textContent: next.text }),
     el("small", { textContent: left > 1 ? `Puis ${left - 1} autre${left > 2 ? "s" : ""}` : "C'est la dernière" }));
@@ -55,7 +58,7 @@ function inHours(r, d = new Date()) {
 function renderReminders() {
   const ul = $("#remList"); ul.replaceChildren();
   S.reminders.forEach(r => {
-    const cb = el("input", { type: "checkbox", checked: r.on, ariaLabel: "Activer " + r.text });
+    const cb = el("input", { type: "checkbox", className: "switch", checked: r.on, ariaLabel: "Activer " + r.text });
     cb.onchange = () => { r.on = cb.checked; save(); };
     const label = r.every >= 60 ? `${r.every / 60} h` : `${r.every} min`;
     const del = el("button", { textContent: "Retirer" });
@@ -93,7 +96,10 @@ $("#enable").onclick = askPerm;
 /* ---------- Focus ---------- */
 let fMin = 25, fEnd = 0, fLeft = 25 * 60, fTimer = null;
 const fmt = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-function fDraw() { $("#clock").textContent = fmt(Math.max(0, fLeft)); }
+function fDraw() {
+  $("#clock").textContent = fmt(Math.max(0, fLeft));
+  $("#fBar").style.strokeDashoffset = 100 - Math.max(0, Math.min(1, fLeft / (fMin * 60))) * 100;
+}
 function fStop() { clearInterval(fTimer); fTimer = null; $("#fgo").textContent = "Démarrer"; }
 document.querySelectorAll("[data-min]").forEach(b => b.onclick = () => {
   fMin = +b.dataset.min; fLeft = fMin * 60; fStop(); fDraw();
@@ -129,11 +135,22 @@ MOODS.forEach(([e, name], i) => {
   $("#moods").append(b);
 });
 function renderMoods() {
+  const bars = $("#moodBars"); bars.replaceChildren();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i);
+    const ms = S.moods.filter(m => m.t >= d.getTime() && m.t < d.getTime() + 864e5);
+    const avg = ms.length ? ms.reduce((a, m) => a + m.v + 1, 0) / ms.length / 5 : 0;
+    const fill = el("i"); fill.style.height = (ms.length ? Math.max(avg * 100, 10) : 0) + "%";
+    bars.append(el("div", { className: "bar" + (i === 0 ? " today" : "") }, el("span", { className: "track" }, fill), el("small", { textContent: d.toLocaleDateString("fr-FR", { weekday: "narrow" }) })));
+  }
   const ul = $("#moodList"); ul.replaceChildren();
   S.moods.slice(0, 14).forEach(m => ul.append(el("li", {}, el("span", { textContent: `${MOODS[m.v][0]} ${new Date(m.t).toLocaleString("fr-FR", { weekday: "short", hour: "2-digit", minute: "2-digit" })}${m.note ? " — " + m.note : ""}` }))));
 }
 
 /* ---------- Démarrage ---------- */
+{ const h = new Date().getHours();
+  $("#hello").textContent = h < 5 || h >= 18 ? "Bonsoir" : "Bonjour";
+  $("#date").textContent = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); }
 renderTasks(); renderReminders(); renderMoods(); fDraw(); showBanner(); save();
 setInterval(tick, 20000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
