@@ -123,3 +123,51 @@ h2{font-size:1.2rem;margin:1.2em 0 .4em;letter-spacing:-.01em}
 .confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:fall 1.5s ease-in forwards}
 @keyframes fall{to{transform:translate(var(--dx),105vh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
+
+/* ---- pages, cartes, effets ---- */
+.aurora{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
+.aurora i{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(80px);opacity:.34}
+.aurora i:nth-child(1){background:#7c3aed;top:-26vmax;right:-22vmax;animation:d1 24s ease-in-out infinite alternate}
+.aurora i:nth-child(2){background:#db2777;bottom:-30vmax;left:-26vmax;opacity:.22;animation:d2 28s ease-in-out infinite alternate}
+.aurora i:nth-child(3){background:#2563eb;top:35%;left:30%;width:40vmax;height:40vmax;opacity:.14;animation:d3 32s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(-14vmax,16vmax) scale(1.15)}}
+@keyframes d2{to{transform:translate(18vmax,-12vmax) scale(1.1)}}
+@keyframes d3{to{transform:translate(-18vmax,10vmax) scale(.85)}}
+.tab:not([hidden]){animation:enter .38s ease both}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}}
+.xpbar i{background:linear-gradient(90deg,#a78bfa,#f472b6,#a78bfa);background-size:200% 100%;animation:shine 3.2s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.list input.pop:checked{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.4)}}
+.lvlup{animation:lvl 1s}
+@keyframes lvl{40%{transform:scale(1.05);box-shadow:0 0 40px rgba(244,114,182,.85)}}
+.ring.big.run .arc{animation:glow 1.8s ease-in-out infinite alternate}
+@keyframes glow{from{filter:drop-shadow(0 0 5px rgba(167,139,250,.7))}to{filter:drop-shadow(0 0 16px rgba(244,114,182,.95))}}
+.still *:not(.orb),.still *::before,.still *::after{animation:none!important;transition:none!important}
+.list li span b{display:block;font-weight:600}
+.list li span small{color:var(--mute);font-size:.82rem}
+.seg{display:flex;gap:4px;padding:4px;margin:0 0 16px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--edge)}
+.seg button{flex:1;min-height:42px;padding:.3em .8em;background:transparent;box-shadow:none;color:var(--mute);font-size:.92rem}
+.seg button.on{background:var(--btn);color:#fff;box-shadow:0 6px 18px -6px rgba(192,38,211,.7)}
+.row .ghost{width:auto;margin:0}
+.chips{gap:8px}
+.sos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 14px}
+.sos button{min-height:64px;padding:.5em;font-size:.9rem;line-height:1.2;border-radius:20px;background:linear-gradient(135deg,#be123c,#7f1d1d);box-shadow:0 10px 26px -12px #be123c}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.tile{position:relative}
+.tilebtn{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;min-height:118px;padding:14px;border-radius:22px;text-align:left;background:linear-gradient(150deg,var(--c1),var(--c2));box-shadow:0 12px 28px -14px var(--c1)}
+.tilebtn span{font-size:1.8rem;line-height:1}
+.tilebtn b{font-size:1rem;line-height:1.25;font-weight:600}
+.star{position:absolute;top:6px;right:6px;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:rgba(0,0,0,.25);box-shadow:none;color:rgba(255,255,255,.55)}
+.star.on{color:#fde68a}
+.idea{text-align:center}
+.idea p{font-size:1.3rem;line-height:1.35;margin:.2em 0 .6em}
+#show{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(160deg,var(--c1,#6d28d9),var(--c2,#be185d));color:#fff}
+#show[hidden]{display:none}
+.showbar{display:flex;gap:8px}
+.showbar .ghost,#show>.ghost{flex:1;width:auto;margin:0;color:#fff;border-color:rgba(255,255,255,.5);background:rgba(0,0,0,.18)}
+#show>.ghost{flex:none;width:100%;margin-top:10px}
+#showBody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;transition:transform .5s ease}
+#show.flip #showBody{transform:rotate(180deg)}
+#showEmoji{font-size:4.5rem;line-height:1}
+#showText{margin:0;font-size:clamp(2.2rem,10.5vw,4.2rem);font-weight:700;line-height:1.12;letter-spacing:-.02em;text-shadow:0 2px 18px rgba(0,0,0,.35)}

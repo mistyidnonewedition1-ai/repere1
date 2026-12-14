@@ -7,6 +7,8 @@ S.stats = Object.assign({ tasks: 0, focus: 0, calm: 0, mood: 0 }, S.stats);
 S.streak = Object.assign({ n: 0, best: 0, last: "", grace: "" }, S.streak);
 S.settings = Object.assign({ sound: false, haptic: true, anim: true }, S.settings);
 S.quests = Object.assign({ day: "", prog: {}, done: [] }, S.quests);
+S.mini = Object.assign({ day: "", done: [] }, S.mini);
+S.cards = Object.assign({ fav: [], mine: [] }, S.cards);
 if (!S.reminders.length) S.reminders.push({ id: "r0", text: "Ouvre Repère et fais le point", every: 60, from: "08:00", to: "21:00", on: true, last: 0 });
 
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -23,7 +25,8 @@ function el(tag, props = {}, ...kids) {
 /* ---------- Navigation ---------- */
 function show(id) {
   document.querySelectorAll(".tab").forEach(t => t.hidden = t.id !== id);
-  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x.dataset.tab === id));
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x.dataset.tab === ({ help: "cards", mood: "calm" }[id] || id)));
+  document.querySelectorAll(".seg button").forEach(b => b.classList.toggle("on", b.dataset.go === id));
   if (id === "me") renderMe();
   window.scrollTo(0, 0);
 }
@@ -33,8 +36,8 @@ document.querySelectorAll("#nav button").forEach(b => b.onclick = () => show(b.d
 function renderTasks() {
   const ul = $("#tasks"); ul.replaceChildren();
   S.tasks.forEach(t => {
-    const cb = el("input", { type: "checkbox", checked: t.done, ariaLabel: t.text });
-    cb.onchange = () => { t.done = cb.checked; if (t.done && !t.rewarded) { t.rewarded = true; S.stats.tasks++; reward(10, "task"); } save(); renderTasks(); };
+    const cb = el("input", { type: "checkbox", className: t.id === popId ? "pop" : "", checked: t.done, ariaLabel: t.text });
+    cb.onchange = () => { t.done = cb.checked; popId = t.done ? t.id : ""; setTimeout(() => { popId = ""; }, 700); if (t.done && !t.rewarded) { t.rewarded = true; S.stats.tasks++; reward(10, "task"); } save(); renderTasks(); };
     const del = el("button", { textContent: "Retirer", ariaLabel: "Retirer " + t.text });
     del.onclick = () => { S.tasks = S.tasks.filter(x => x !== t); save(); renderTasks(); };
     ul.append(el("li", { className: t.done ? "done" : "" }, cb, el("span", { textContent: t.text + (t.daily ? "  ↻" : "") }), del));
@@ -70,7 +73,7 @@ function renderReminders() {
     const label = r.every >= 60 ? `${r.every / 60} h` : `${r.every} min`;
     const del = el("button", { textContent: "Retirer" });
     del.onclick = () => { S.reminders = S.reminders.filter(x => x !== r); save(); renderReminders(); };
-    ul.append(el("li", {}, cb, el("span", { textContent: `${r.text} — toutes les ${label}, ${r.from}–${r.to}` }), del));
+    ul.append(el("li", {}, cb, el("span", {}, el("b", { textContent: r.text }), el("small", { textContent: `Toutes les ${label} · ${r.from}–${r.to}` })), del));
   });
 }
 $("#remForm").onsubmit = e => {
@@ -107,14 +110,14 @@ function fDraw() {
   $("#clock").textContent = fmt(Math.max(0, fLeft));
   $("#fBar").style.strokeDashoffset = 100 - Math.max(0, Math.min(1, fLeft / (fMin * 60))) * 100;
 }
-function fStop() { clearInterval(fTimer); fTimer = null; $("#fgo").textContent = "Démarrer"; }
+function fStop() { clearInterval(fTimer); fTimer = null; $("#fgo").textContent = "Démarrer"; document.querySelector(".ring.big").classList.remove("run"); }
 document.querySelectorAll("[data-min]").forEach(b => b.onclick = () => {
   fMin = +b.dataset.min; fLeft = fMin * 60; fStop(); fDraw();
   document.querySelectorAll("[data-min]").forEach(x => x.classList.toggle("on", x === b));
 });
 $("#fgo").onclick = () => {
   if (fTimer) { fLeft = Math.round((fEnd - Date.now()) / 1000); fStop(); return; }
-  fEnd = Date.now() + fLeft * 1000; $("#fgo").textContent = "Pause";
+  fEnd = Date.now() + fLeft * 1000; $("#fgo").textContent = "Pause"; document.querySelector(".ring.big").classList.add("run");
   fTimer = setInterval(() => {
     fLeft = Math.round((fEnd - Date.now()) / 1000); fDraw();
     if (fLeft <= 0) { fStop(); fLeft = fMin * 60; fDraw(); navigator.vibrate && navigator.vibrate([300, 150, 300]); notify("Focus terminé", "Respire, bois de l'eau, puis choisis la suite.", "focus"); S.stats.focus++; reward(20, "focus"); }
@@ -124,14 +127,15 @@ $("#freset").onclick = () => { fStop(); fLeft = fMin * 60; fDraw(); };
 
 /* ---------- Calme (respiration 4 s / 6 s) ---------- */
 let bTimer = null, bStart = 0;
-function breathe(inhale) {
-  $("#orb").className = "orb " + (inhale ? "in" : "out");
-  $("#breathText").textContent = inhale ? "Inspire par le nez…" : "Expire doucement…";
-  bTimer = setTimeout(() => breathe(!inhale), inhale ? 4000 : 6000);
+function breathe(i) {
+  const [txt, sec, sc] = PATTERNS[bPat].steps[i % PATTERNS[bPat].steps.length];
+  const o = $("#orb"); o.style.transitionDuration = sec + "s"; o.style.transform = `scale(${sc})`;
+  $("#breathText").textContent = txt;
+  bTimer = setTimeout(() => breathe(i + 1), sec * 1000);
 }
 $("#bgo").onclick = () => {
-  if (bTimer) { clearTimeout(bTimer); bTimer = null; $("#orb").className = "orb"; $("#breathText").textContent = "Bien. Reviens quand tu veux."; $("#bgo").textContent = "Commencer"; if (Date.now() - bStart >= 60000) { S.stats.calm++; reward(10, "calm"); $("#breathText").textContent = "Bravo. Une minute pour toi."; } }
-  else { bStart = Date.now(); $("#bgo").textContent = "Arrêter"; breathe(true); }
+  if (bTimer) { clearTimeout(bTimer); bTimer = null; $("#orb").className = "orb"; $("#orb").style.transform = ""; $("#breathText").textContent = "Bien. Reviens quand tu veux."; $("#bgo").textContent = "Commencer"; if (Date.now() - bStart >= 60000) { S.stats.calm++; reward(10, "calm"); $("#breathText").textContent = "Bravo. Une minute pour toi."; } }
+  else { bStart = Date.now(); $("#bgo").textContent = "Arrêter"; breathe(0); }
 };
 
 /* ---------- Humeur ---------- */
@@ -183,6 +187,7 @@ function rollover() {
   const t = dayKey();
   if (S.day !== t) { S.day = t; S.tasks.forEach(x => { if (x.daily) { x.done = false; x.rewarded = false; } }); }
   if (S.quests.day !== t) S.quests = { day: t, prog: {}, done: [] };
+  if (S.mini.day !== t) S.mini = { day: t, done: [] };
 }
 function questsToday() { rollover(); const n = Math.floor(new Date(dayKey()) / 864e5); return [0, 1, 2].map(i => QUESTS[(n + i) % QUESTS.length]); }
 function touchStreak() {
@@ -231,7 +236,7 @@ function reward(base, type) {
   questsToday().forEach(q => {
     if (q.type === type && !S.quests.done.includes(q.id) && S.quests.prog[type] >= q.goal) { S.quests.done.push(q.id); S.xp += q.xp; msgs.push(`Quête terminée : ${q.text} (+${q.xp})`); }
   });
-  if (level() > before) msgs.push(`Niveau ${level()} !`);
+  if (level() > before) { msgs.push(`Niveau ${level()} !`); const m = $("#meBtn"); m.classList.add("lvlup"); setTimeout(() => m.classList.remove("lvlup"), 1000); }
   BADGES.forEach(b => { if (!S.badges.includes(b.id) && b.ok()) { S.badges.push(b.id); msgs.push(`Succès : ${b.name}`); } });
   save(); renderStatus(); renderQuests(); renderMe();
   toast(msgs.join("\n")); chime(); if (S.settings.haptic && navigator.vibrate) navigator.vibrate(40);
@@ -263,7 +268,7 @@ function renderMe() {
   const ul = $("#settings"); ul.replaceChildren();
   [["sound", "Sons doux"], ["haptic", "Vibrations"], ["anim", "Confettis et animations"]].forEach(([k, label]) => {
     const cb = el("input", { type: "checkbox", className: "switch", checked: S.settings[k], ariaLabel: label });
-    cb.onchange = () => { S.settings[k] = cb.checked; save(); };
+    cb.onchange = () => { S.settings[k] = cb.checked; save(); applyMotion(); };
     ul.append(el("li", {}, cb, el("span", { textContent: label })));
   });
 }
@@ -283,11 +288,138 @@ $("#export").onclick = () => {
   document.body.append(a); a.click(); a.remove();
 };
 
+/* ---------- Cartes, Et maintenant ?, effets ---------- */
+let popId = "", lock = null, curCat = "body", ideaState = "", ideaIdx = -1, area = "Cuisine", bPat = 0;
+const SEGS = { cards: [["cards", "Cartes"], ["help", "Et maintenant ?"]], well: [["calm", "Calme"], ["mood", "Humeur"]] };
+const CATS = [
+  { id: "mine", name: "★ Mes cartes", c: ["#be185d", "#6d28d9"] },
+  { id: "body", name: "Mon corps", c: ["#0369a1", "#4338ca"], cards: [["🍽️", "J'ai faim"], ["💧", "J'ai soif"], ["🩹", "J'ai mal quelque part"], ["😴", "Je suis très fatigué·e"], ["🥵", "J'ai trop chaud"], ["🥶", "J'ai trop froid"]] },
+  { id: "talk", name: "Parle-moi", c: ["#7c3aed", "#be185d"], cards: [["🐢", "Parle plus lentement, s'il te plaît"], ["🤫", "Parle plus doucement, s'il te plaît"], ["✍️", "Écris-le moi, c'est plus simple"], ["⏳", "Laisse-moi un moment pour répondre"], ["☝️", "Une seule question à la fois"], ["🗺️", "Dis-moi ce qui va se passer"]] },
+  { id: "aid", name: "Aide-moi", c: ["#0f766e", "#1d4ed8"], cards: [["🙋", "J'ai besoin d'aide"], ["🤝", "Peux-tu rester avec moi ?"], ["📞", "Peux-tu appeler quelqu'un pour moi ?"], ["🧩", "Aide-moi à choisir"], ["💬", "Explique-moi simplement"], ["🚪", "Peux-tu m'accompagner dehors ?"]] },
+  { id: "lim", name: "Mes limites", c: ["#b45309", "#be123c"], cards: [["✋", "Je ne veux pas être touché·e"], ["🔊", "C'est trop de bruit"], ["💡", "C'est trop de lumière"], ["🚶", "Je dois sortir un moment"], ["🙅", "Non, merci"], ["🛑", "Je ne peux pas le faire maintenant"]] }
+];
+const SOS = [["C'est trop", "C'est trop. J'ai besoin de calme."], ["Plus de mots", "Je ne peux plus parler. Laisse-moi un moment."], ["Besoin de calme", "Je suis submergé·e. J'ai besoin d'un endroit calme."]];
+const STATES = [["tired", "Épuisé·e"], ["restless", "Agité·e"], ["stuck", "Bloqué·e"], ["ok", "Ça va"]];
+const IDEAS = {
+  tired: ["Bois un grand verre d'eau, assis·e.", "Pose ton téléphone 5 minutes et ferme les yeux.", "Mange quelque chose de simple : un fruit, une tartine, un yaourt.", "Allonge-toi 10 minutes avec un minuteur.", "Baisse la lumière et le bruit autour de toi.", "Choisis UNE seule chose à faire aujourd'hui. Le reste attendra."],
+  restless: ["Marche 5 minutes, sans destination.", "Étire tes bras vers le plafond, lentement, dix fois.", "Nomme à voix haute 5 choses que tu vois.", "Mets une musique calme et fais une seule chose pendant un morceau.", "Lave-toi les mains à l'eau tiède, lentement.", "Ouvre l'onglet Calme et fais 3 respirations."],
+  stuck: ["Écris la toute première étape, même minuscule.", "Mets un minuteur de 2 minutes et commence, juste ça.", "Sors le matériel sans commencer : c'est déjà un début.", "Dis à quelqu'un ce que tu vas faire, à voix haute ou par message.", "Change de pièce ou de position, puis reviens.", "Coupe la tâche en 3 morceaux et ne regarde que le premier."],
+  ok: ["Fais la tâche que tu repousses, 10 minutes seulement.", "Prépare demain : vêtements, sac, clés.", "Note une chose qui s'est bien passée aujourd'hui.", "Range une seule surface : un bureau ou une table.", "Écris-toi un rappel gentil pour ce soir.", "Lance un focus de 25 minutes."]
+};
+const MINIS = {
+  "Cuisine": ["Vider le lave-vaisselle", "Essuyer le plan de travail", "Jeter ce qui est périmé dans le frigo", "Préparer un verre d'eau et un en-cas"],
+  "Vêtements": ["Sortir les vêtements de demain", "Plier 5 vêtements", "Mettre le linge sale au panier", "Lancer une machine"],
+  "Maison": ["Vider une poubelle", "Ranger 5 objets à leur place", "Ouvrir la fenêtre 5 minutes", "Remettre en ordre le coin canapé"],
+  "Moi": ["Se brosser les dents", "Mettre de la crème sur les mains", "S'étirer 2 minutes", "Boire un grand verre d'eau"],
+  "Téléphone": ["Fermer 5 onglets ou applications", "Répondre à UN message", "Noter un rendez-vous dans un rappel", "Supprimer 10 photos floues"],
+  "Dehors": ["Sortir 5 minutes prendre l'air", "Vérifier la boîte aux lettres", "Sortir les poubelles", "Marcher jusqu'au coin de la rue"]
+};
+const PATTERNS = [
+  { name: "Apaisante 4·6", steps: [["Inspire par le nez…", 4, 1.7], ["Expire doucement…", 6, 1]] },
+  { name: "Carrée", steps: [["Inspire…", 4, 1.7], ["Retiens…", 4, 1.7], ["Expire…", 4, 1], ["Retiens…", 4, 1]] },
+  { name: "4·7·8", steps: [["Inspire…", 4, 1.7], ["Retiens…", 7, 1.7], ["Expire lentement…", 8, 1]] }
+];
+function applyMotion() { document.documentElement.classList.toggle("still", !S.settings.anim || matchMedia("(prefers-reduced-motion:reduce)").matches); }
+function allCards() {
+  const m = {};
+  CATS.forEach(c => (c.cards || []).forEach(([e, t], i) => { m[`${c.id}:${i}`] = { key: `${c.id}:${i}`, emoji: e, text: t, c: c.c }; }));
+  S.cards.mine.forEach(x => { m["u:" + x.id] = { key: "u:" + x.id, emoji: "💬", text: x.text, c: CATS[0].c, custom: true, id: x.id }; });
+  return m;
+}
+function openCard(c) {
+  const s = $("#show");
+  s.style.setProperty("--c1", c.c[0]); s.style.setProperty("--c2", c.c[1]);
+  $("#showEmoji").textContent = c.emoji || ""; $("#showText").textContent = c.text;
+  s.classList.remove("flip"); s.hidden = false;
+  const del = $("#showDel"); del.hidden = !c.custom;
+  del.onclick = () => { S.cards.mine = S.cards.mine.filter(x => x.id !== c.id); save(); closeCard(); renderCards(); };
+  try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(l => { lock = l; }).catch(() => {}); } catch (e) {}
+}
+function closeCard() {
+  $("#show").hidden = true;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  if (lock) { lock.release().catch(() => {}); lock = null; }
+}
+function renderCards() {
+  const chips = $("#catChips"); chips.replaceChildren();
+  CATS.forEach(c => {
+    const b = el("button", { className: "chip" + (c.id === curCat ? " on" : ""), textContent: c.name });
+    b.onclick = () => { curCat = c.id; renderCards(); }; chips.append(b);
+  });
+  const all = allCards(), grid = $("#cardGrid"); grid.replaceChildren();
+  const keys = curCat === "mine" ? [...S.cards.mine.map(x => "u:" + x.id), ...S.cards.fav.filter(k => !k.startsWith("u:"))] : CATS.find(c => c.id === curCat).cards.map((_, i) => `${curCat}:${i}`);
+  if (!keys.length) grid.append(el("p", { className: "hint", textContent: "Rien ici. Crée une carte ci-dessous, ou touche ★ sur une carte pour la garder ici." }));
+  keys.forEach(k => {
+    const c = all[k]; if (!c) return;
+    const main = el("button", { className: "tilebtn" }, el("span", { textContent: c.emoji }), el("b", { textContent: c.text }));
+    main.style.setProperty("--c1", c.c[0]); main.style.setProperty("--c2", c.c[1]);
+    main.onclick = () => openCard(c);
+    const wrap = el("div", { className: "tile" }, main);
+    if (!c.custom) {
+      const st = el("button", { className: "star" + (S.cards.fav.includes(k) ? " on" : ""), textContent: "★", ariaLabel: "Garder dans Mes cartes" });
+      st.onclick = () => { S.cards.fav = S.cards.fav.includes(k) ? S.cards.fav.filter(x => x !== k) : [...S.cards.fav, k]; save(); renderCards(); };
+      wrap.append(st);
+    }
+    grid.append(wrap);
+  });
+  $("#cardForm").hidden = curCat !== "mine";
+}
+function pickIdea() {
+  const l = IDEAS[ideaState]; let i;
+  do { i = Math.floor(Math.random() * l.length); } while (l.length > 1 && i === ideaIdx);
+  ideaIdx = i; $("#ideaText").textContent = l[i]; $("#idea").hidden = false;
+}
+function renderStates() {
+  const box = $("#states"); box.replaceChildren();
+  STATES.forEach(([k, label]) => {
+    const b = el("button", { className: "chip" + (k === ideaState ? " on" : ""), textContent: label });
+    b.onclick = () => { ideaState = k; renderStates(); pickIdea(); }; box.append(b);
+  });
+}
+function renderMinis() {
+  const box = $("#areas"); box.replaceChildren();
+  Object.keys(MINIS).forEach(a => {
+    const b = el("button", { className: "chip" + (a === area ? " on" : ""), textContent: a });
+    b.onclick = () => { area = a; renderMinis(); }; box.append(b);
+  });
+  const ul = $("#minis"); ul.replaceChildren();
+  MINIS[area].forEach((t, i) => {
+    const id = area + i, done = S.mini.done.includes(id);
+    const b = el("button", { textContent: done ? "✓" : "Fait", disabled: done, ariaLabel: "Marquer fait : " + t });
+    b.onclick = () => { S.mini.done.push(id); S.stats.tasks++; reward(10, "task"); renderMinis(); };
+    ul.append(el("li", { className: done ? "done" : "" }, el("span", { textContent: t }), b));
+  });
+}
+function renderPatterns() {
+  const box = $("#patterns"); box.replaceChildren();
+  PATTERNS.forEach((p, i) => {
+    const b = el("button", { className: "chip" + (i === bPat ? " on" : ""), textContent: p.name });
+    b.onclick = () => { bPat = i; renderPatterns(); }; box.append(b);
+  });
+}
+function initExtra() {
+  document.querySelectorAll(".seg").forEach(box => SEGS[box.dataset.group].forEach(([id, label]) => {
+    const b = el("button", { textContent: label }); b.dataset.go = id; b.onclick = () => show(id); box.append(b);
+  }));
+  renderCards(); renderStates(); renderMinis(); renderPatterns(); applyMotion();
+  document.querySelectorAll("[data-sos]").forEach(b => b.onclick = () => openCard({ emoji: "🆘", text: SOS[+b.dataset.sos][1], c: ["#be123c", "#7f1d1d"] }));
+  $("#showClose").onclick = closeCard;
+  $("#showFlip").onclick = () => $("#show").classList.toggle("flip");
+  $("#showSpeak").onclick = () => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance($("#showText").textContent); u.lang = "fr-FR"; speechSynthesis.speak(u); } catch (e) {} };
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#show").hidden) closeCard(); });
+  $("#cardForm").onsubmit = e => {
+    e.preventDefault(); const v = $("#cardText").value.trim(); if (!v) return;
+    S.cards.mine.push({ id: uid(), text: v }); $("#cardText").value = ""; save(); renderCards();
+  };
+  $("#ideaNext").onclick = pickIdea;
+  $("#ideaDone").onclick = () => { reward(5, "care"); $("#idea").hidden = true; ideaState = ""; renderStates(); };
+}
+
 /* ---------- Démarrage ---------- */
 { const h = new Date().getHours();
   $("#hello").textContent = h < 5 || h >= 18 ? "Bonsoir" : "Bonjour";
   $("#date").textContent = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); }
-rollover(); renderAll(); renderReminders(); renderMoods(); fDraw(); showBanner(); save();
+rollover(); initExtra(); renderAll(); renderReminders(); renderMoods(); fDraw(); showBanner(); save();
 setInterval(tick, 20000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { tick(); rollover(); renderAll(); } });
 if ("serviceWorker" in navigator) {

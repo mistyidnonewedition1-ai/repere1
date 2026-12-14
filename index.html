@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
 </defs></svg>
@@ -90,13 +91,16 @@
   </section>
 
   <section id="calm" class="tab" aria-label="Calme" hidden>
+    <div class="seg" data-group="well"></div>
     <h1>Calme</h1>
+    <div id="patterns" class="row center chips"></div>
     <div class="breath-wrap"><div id="orb" class="orb"></div></div>
     <p id="breathText" class="breath-text">Appuie pour respirer lentement.</p>
     <div class="row center"><button id="bgo">Commencer</button></div>
   </section>
 
   <section id="mood" class="tab" aria-label="Humeur" hidden>
+    <div class="seg" data-group="well"></div>
     <h1>Humeur</h1>
     <p class="hint">Comment tu te sens maintenant ?</p>
     <div id="moods" class="row center"></div>
@@ -104,6 +108,35 @@
     <div class="glass chart"><p class="hint">Cette semaine</p><div id="moodBars" class="bars"></div></div>
     <ul id="moodList" class="list"></ul>
   </section>
+  <section id="cards" class="tab" aria-label="Cartes" hidden>
+    <div class="seg" data-group="cards"></div>
+    <h1>Cartes</h1>
+    <p class="hint">Quand parler est difficile : touche une carte et montre l'écran.</p>
+    <div class="sos">
+      <button data-sos="0">C'est trop</button><button data-sos="1">Plus de mots</button><button data-sos="2">Besoin de calme</button>
+    </div>
+    <div id="catChips" class="row center chips"></div>
+    <div id="cardGrid" class="grid"></div>
+    <form id="cardForm" class="row pill" hidden>
+      <input id="cardText" placeholder="Écris ta propre carte" aria-label="Texte de la carte" autocomplete="off">
+      <button>Créer</button>
+    </form>
+  </section>
+
+  <section id="help" class="tab" aria-label="Et maintenant ?" hidden>
+    <div class="seg" data-group="cards"></div>
+    <h1>Et maintenant ?</h1>
+    <p class="hint">Dis comment tu es. Une seule petite idée à la fois.</p>
+    <div id="states" class="row center chips"></div>
+    <div id="idea" class="glass idea" hidden>
+      <p id="ideaText"></p>
+      <div class="row center"><button id="ideaDone">C'est fait</button><button id="ideaNext" class="ghost">Autre idée</button></div>
+    </div>
+    <h2>Mini-tâches de 5 minutes</h2>
+    <div id="areas" class="row center chips"></div>
+    <ul id="minis" class="list"></ul>
+  </section>
+
   <section id="me" class="tab" aria-label="Mon profil" hidden>
     <h1>Mon profil</h1>
     <div class="glass levelcard"><b id="meLvl" class="biglvl">1</b><div><p id="meXp" class="hint"></p><span class="xpbar"><i id="meFill"></i></span></div></div>
@@ -121,9 +154,14 @@
   <button data-tab="today" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><span>Tâches</span></button>
   <button data-tab="reminders"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg><span>Rappels</span></button>
   <button data-tab="focus"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><span>Focus</span></button>
-  <button data-tab="calm"><svg viewBox="0 0 24 24"><path d="M3 9c4-3 6 3 9 0s5-3 9 0M3 15c4-3 6 3 9 0s5-3 9 0"/></svg><span>Calme</span></button>
-  <button data-tab="mood"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2M9 9.5h.01M15 9.5h.01"/></svg><span>Humeur</span></button>
+  <button data-tab="cards"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Cartes</span></button>
+  <button data-tab="calm"><svg viewBox="0 0 24 24"><path d="M3 9c4-3 6 3 9 0s5-3 9 0M3 15c4-3 6 3 9 0s5-3 9 0"/></svg><span>Bien-être</span></button>
 </nav>
+<div id="show" hidden role="dialog" aria-modal="true" aria-label="Carte en plein écran">
+  <div class="showbar"><button id="showClose" class="ghost">Fermer</button><button id="showFlip" class="ghost">Retourner</button><button id="showSpeak" class="ghost">Lire</button></div>
+  <div id="showBody"><span id="showEmoji"></span><p id="showText"></p></div>
+  <button id="showDel" class="ghost" hidden>Retirer cette carte</button>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
 </body>
