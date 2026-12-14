@@ -24,6 +24,7 @@
   <section id="today" class="tab" aria-label="Aujourd'hui">
     <p id="date" class="date"></p>
     <h1 id="hello">Bonjour</h1>
+    <button id="meBtn" class="status" aria-label="Voir mon profil"><span id="lvl">Niv. 1</span><span class="xpbar"><i id="xpFill"></i></span><span id="stk">🔥 0</span></button>
     <div class="hero">
       <div class="ring">
         <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -34,10 +35,12 @@
       </div>
       <div id="now" class="now"></div>
     </div>
+    <div id="quests" class="glass quests"></div>
     <form id="taskForm" class="row pill">
       <input id="taskInput" placeholder="Ajouter une petite étape" aria-label="Nouvelle tâche" autocomplete="off">
       <button aria-label="Ajouter">Ajouter</button>
     </form>
+    <label class="daily"><input type="checkbox" id="taskDaily"> Répéter chaque jour</label>
     <ul id="tasks" class="list"></ul>
     <button id="clearDone" class="ghost">Retirer les tâches faites</button>
   </section>
@@ -67,6 +70,7 @@
 
   <section id="focus" class="tab" aria-label="Focus" hidden>
     <h1>Focus</h1>
+    <p id="fTask" class="hint ctr"></p>
     <div class="ring big">
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <circle class="track" cx="60" cy="60" r="54" pathLength="100"/>
@@ -100,6 +104,17 @@
     <div class="glass chart"><p class="hint">Cette semaine</p><div id="moodBars" class="bars"></div></div>
     <ul id="moodList" class="list"></ul>
   </section>
+  <section id="me" class="tab" aria-label="Mon profil" hidden>
+    <h1>Mon profil</h1>
+    <div class="glass levelcard"><b id="meLvl" class="biglvl">1</b><div><p id="meXp" class="hint"></p><span class="xpbar"><i id="meFill"></i></span></div></div>
+    <div id="meStats" class="stats glass"></div>
+    <h2>Succès</h2>
+    <div id="badges" class="badges"></div>
+    <h2>Réglages</h2>
+    <ul id="settings" class="list"></ul>
+    <button id="export" class="ghost">Exporter mes données</button>
+    <p class="hint">Un jour de grâce par semaine : manquer un jour ne casse pas ta série.</p>
+  </section>
 </main>
 
 <nav id="nav" aria-label="Navigation">
@@ -109,6 +124,7 @@
   <button data-tab="calm"><svg viewBox="0 0 24 24"><path d="M3 9c4-3 6 3 9 0s5-3 9 0M3 15c4-3 6 3 9 0s5-3 9 0"/></svg><span>Calme</span></button>
   <button data-tab="mood"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2M9 9.5h.01M15 9.5h.01"/></svg><span>Humeur</span></button>
 </nav>
+<div id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
 </body>
 </html>
